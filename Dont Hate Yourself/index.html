@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Don't Hate Yourself - Chat</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: rgb(120,120,120);
+      color: #fff;
+      transition: background-color 2s ease;
+    }
+
+    header {
+      padding: 15px;
+      background-color: rgba(0,0,0,0.4);
+      text-align: center;
+    }
+
+    header p {
+      margin: 5px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    header a {
+      color: inherit;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+      position: relative;
+    }
+
+    .chat-box {
+      height: 300px;
+      overflow-y: auto;
+      background-color: rgba(0,0,0,0.3);
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .message {
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+
+    textarea, input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+    }
+
+    button {
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #666;
+    }
+
+    .private-chat-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background-color: #444;
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .search-bar {
+      margin-bottom: 10px;
+    }
+
+    .search-bar input {
+      width: 70%;
+      display: inline-block;
+    }
+
+    .search-bar button {
+      width: 28%;
+      display: inline-block;
+    }
+
+    .terms {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 20px;
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <p>
+    <a href="https://wa.me/260762043689" target="_blank">+260762043689</a>
+  </p>
+  <p>In case you need someone to listen. I promise I will not judge.</p>
+</header>
+
+<div class="container">
+
+  <!-- Search bar for tags/bio -->
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search by tag or bio...">
+    <button onclick="searchUsers()">Search</button>
+  </div>
+
+  <!-- Chat display -->
+  <div class="chat-box" id="chatBox"></div>
+
+  <!-- Message input -->
+  <textarea id="messageInput" placeholder="Share what you are carrying..."></textarea>
+  <button onclick="sendMessage()">Send</button>
+
+  <div class="terms">
+    <p>Terms of Service</p>
+    <p>
+      Treat everyone with respect. Respect what others share and what they choose to keep private.
+      No inappropriate content. Messages are deleted automatically after 24 hours.
+      Screenshots require consent from all parties.
+    </p>
+  </div>
+</div>
+
+<!-- 1-on-1 private message button -->
+<button class="private-chat-btn" onclick="openPrivateChat()">💬</button>
+
+<script>
+  const chatBox = document.getElementById("chatBox");
+
+  function sendMessage() {
+    const input = document.getElementById("messageInput");
+    if(!input.value) return;
+
+    // Example: send message via fetch to send_message.php
+    fetch("api/send_message.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "content=" + encodeURIComponent(input.value)
+    });
+
+    input.value = "";
+  }
+
+  function fetchMessages() {
+    fetch("api/get_messages.php")
+      .then(res => res.json())
+      .then(data => {
+        chatBox.innerHTML = "";
+        data.forEach(msg => {
+          const div = document.createElement("div");
+          div.textContent = msg.content;
+          chatBox.appendChild(div);
+        });
+      });
+  }
+
+  setInterval(fetchMessages, 3000);
+  fetchMessages();
+
+  // Search users function placeholder
+  function searchUsers() {
+    const query = document.getElementById("searchInput").value;
+    if(!query) return;
+    // Call your PHP search endpoint here, e.g. user_search.php?tag=query
+    console.log("Searching for: ", query);
+  }
+
+  // Private chat button placeholder
+  function openPrivateChat() {
+    alert("Private chat feature will open here.");
+    // In practice, show a modal to select user or start 1-on-1 chat
+  }
+
+</script>
+
+</body>
+</html>

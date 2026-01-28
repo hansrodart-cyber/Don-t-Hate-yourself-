@@ -1,0 +1,53 @@
+<button onclick="openMediaModal()">📎 Share media</button>
+
+<div id="mediaModal" style="display:none; background:rgba(0,0,0,0.8); position:fixed; top:0; left:0; right:0; bottom:0;">
+  <div style="background:#222; padding:20px; max-width:400px; margin:100px auto; border-radius:8px;">
+    <h3>Share media</h3>
+    <p>Images or audio only. Max 5MB. Shared with consent.</p>
+
+    <input type="file" id="mediaFile" accept="image/*,audio/*">
+    <button onclick="uploadMedia()">Upload</button>
+    <button onclick="closeMediaModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+function openMediaModal() {
+  document.getElementById("mediaModal").style.display = "block";
+}
+
+function closeMediaModal() {
+  document.getElementById("mediaModal").style.display = "none";
+}
+
+function uploadMedia() {
+  const fileInput = document.getElementById("mediaFile");
+  const file = fileInput.files[0];
+
+  if (!file) return;
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("File too large");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("media", file);
+
+  fetch("api/media_upload.php", {
+    method: "POST",
+    body: formData
+  })
+  .then(res => res.text())
+  .then(resp => {
+    closeMediaModal();
+    fileInput.value = "";
+    alert("Upload complete");
+  })
+  .catch(err => {
+    console.error(err);
+    alert("Upload failed");
+  });
+}
+</script>
+
